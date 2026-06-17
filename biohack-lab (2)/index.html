@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioHack Lab — Evidence-Based Self-Improvement</title>
+  <meta name="description" content="Interactive evidence-labeled biohacks and self-improvement protocols with routines, quizzes, timers, and safety notes." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="site-header" id="top">
+    <nav class="nav-shell" aria-label="Primary navigation">
+      <a href="#top" class="brand" aria-label="BioHack Lab home">
+        <span class="brand-mark">β</span>
+        <span>BioHack Lab</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#hacks">Hacks</a>
+        <a href="#routine">Routine Builder</a>
+        <a href="#trainer">Focus Tools</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#sources">Sources</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section-pad">
+      <div class="hero-grid wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">Low-risk, evidence-labeled, practical</p>
+          <h1>Learn the weird self-improvement methods that actually deserve a trial.</h1>
+          <p class="hero-text">Explore lesser-known behavior, sleep, movement, stress, and learning protocols. Each card shows what to do, why it may work, how strong the evidence is, and when to avoid it.</p>
+          <div class="hero-actions">
+            <a href="#hacks" class="btn primary">Explore hacks</a>
+            <a href="#routine" class="btn ghost">Build a routine</a>
+          </div>
+          <div class="micro-warning" role="note">
+            <strong>Safety note:</strong> educational only. Do not use this site to treat disease, replace care, or push through pain, chest symptoms, faintness, panic, or injury.
+          </div>
+        </div>
+        <aside class="hero-panel" aria-label="Daily protocol preview">
+          <div class="orb-wrap" aria-hidden="true">
+            <div class="orb"></div>
+            <div class="ring ring-one"></div>
+            <div class="ring ring-two"></div>
+          </div>
+          <div class="panel-stats">
+            <div>
+              <span class="stat-num" id="statMinutes">12</span>
+              <span class="stat-label">min starter stack</span>
+            </div>
+            <div>
+              <span class="stat-num" id="statHacks">10</span>
+              <span class="stat-label">protocol cards</span>
+            </div>
+            <div>
+              <span class="stat-num" id="statSaved">0</span>
+              <span class="stat-label">saved hacks</span>
+            </div>
+          </div>
+          <button class="btn full" id="randomHackBtn">Give me one random hack</button>
+          <p class="random-result" id="randomHackResult">Use the generator when you want one simple experiment for today.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-pad compact wrap" aria-labelledby="principlesTitle">
+      <div class="section-head split">
+        <div>
+          <p class="eyebrow">Rules of the lab</p>
+          <h2 id="principlesTitle">How this site grades “biohacks”</h2>
+        </div>
+        <p class="section-desc">Most biohack content online treats speculation like certainty. This site separates practical experiments from medical claims.</p>
+      </div>
+      <div class="principles">
+        <article>
+          <span>01</span>
+          <h3>Evidence first</h3>
+          <p>Cards use a visible evidence rating: strong, moderate, emerging, or behavioral science.</p>
+        </article>
+        <article>
+          <span>02</span>
+          <h3>Smallest useful dose</h3>
+          <p>The default recommendation is the lowest practical dose that can be tested safely.</p>
+        </article>
+        <article>
+          <span>03</span>
+          <h3>Track response</h3>
+          <p>Use the built-in routine builder and checklist to see what actually helps you.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="hacks" class="section-pad wrap" aria-labelledby="hacksTitle">
+      <div class="section-head">
+        <p class="eyebrow">Interactive library</p>
+        <h2 id="hacksTitle">Biohack cards</h2>
+        <p class="section-desc">Filter by goal, search by keyword, save cards, and open step-by-step instructions.</p>
+      </div>
+
+      <div class="controls" role="region" aria-label="Biohack filters">
+        <label class="search-box">
+          <span class="sr-only">Search hacks</span>
+          <input id="searchInput" type="search" placeholder="Search: sleep, stress, focus, movement..." autocomplete="off" />
+        </label>
+        <div class="filter-row" id="filterRow" aria-label="Category filters"></div>
+      </div>
+
+      <div class="library-layout">
+        <div class="cards-grid" id="cardsGrid" aria-live="polite"></div>
+        <aside class="side-panel sticky" aria-labelledby="savedTitle">
+          <h3 id="savedTitle">Saved experiments</h3>
+          <p class="small-muted">Saved items stay in this browser.</p>
+          <ul id="savedList" class="saved-list"></ul>
+          <button class="btn subtle full" id="clearSavedBtn">Clear saved</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="routine" class="section-pad wrap" aria-labelledby="routineTitle">
+      <div class="section-head split">
+        <div>
+          <p class="eyebrow">Routine builder</p>
+          <h2 id="routineTitle">Build a realistic protocol</h2>
+        </div>
+        <p class="section-desc">Choose your target and available time. The builder creates a routine using low-friction methods from the card library.</p>
+      </div>
+
+      <div class="builder-grid">
+        <form class="builder-card" id="routineForm">
+          <label>
+            Goal
+            <select id="goalSelect">
+              <option value="focus">Focus and learning</option>
+              <option value="energy">Energy and movement</option>
+              <option value="sleep">Sleep and recovery</option>
+              <option value="stress">Stress control</option>
+            </select>
+          </label>
+          <label>
+            Minutes available today
+            <input id="minutesInput" type="range" min="3" max="45" value="12" />
+            <span class="range-value"><span id="minutesValue">12</span> minutes</span>
+          </label>
+          <label>
+            Intensity
+            <select id="intensitySelect">
+              <option value="gentle">Gentle</option>
+              <option value="normal" selected>Normal</option>
+              <option value="spicy">Spicy but safe</option>
+            </select>
+          </label>
+          <button class="btn primary full" type="submit">Generate routine</button>
+        </form>
+        <div class="routine-output" id="routineOutput" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="trainer" class="section-pad wrap" aria-labelledby="trainerTitle">
+      <div class="section-head">
+        <p class="eyebrow">Focus tools</p>
+        <h2 id="trainerTitle">Guided micro-tools</h2>
+        <p class="section-desc">Use these tools while working, studying, or resetting stress. Everything runs in the browser.</p>
+      </div>
+
+      <div class="tools-grid">
+        <article class="tool-card breathing-tool">
+          <h3>60-second downshift breathing</h3>
+          <p>Follow the circle: inhale, slow exhale, repeat. Stop if uncomfortable.</p>
+          <div class="breath-circle" id="breathCircle"><span id="breathLabel">Ready</span></div>
+          <div class="tool-actions">
+            <button class="btn primary" id="breathStart">Start</button>
+            <button class="btn subtle" id="breathStop">Stop</button>
+          </div>
+          <p class="timer-line" id="breathTimer">01:00</p>
+        </article>
+
+        <article class="tool-card">
+          <h3>If-then planner</h3>
+          <p>Create an implementation intention: when a trigger appears, the action is already decided.</p>
+          <div class="planner">
+            <input id="triggerInput" placeholder="When I... e.g., open TikTok" />
+            <input id="actionInput" placeholder="I will... e.g., do 10 pushups first" />
+            <button class="btn primary full" id="planBtn">Create plan</button>
+          </div>
+          <div class="plan-output" id="planOutput">Your plan will appear here.</div>
+        </article>
+
+        <article class="tool-card">
+          <h3>Spacing scheduler</h3>
+          <p>Make a quick review plan for any skill, class, or concept.</p>
+          <input id="topicInput" placeholder="Topic: e.g., Roblox scripting, anatomy, Spanish" />
+          <button class="btn primary full" id="scheduleBtn">Create schedule</button>
+          <ol class="schedule-list" id="scheduleList"></ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="quiz" class="section-pad wrap" aria-labelledby="quizTitle">
+      <div class="quiz-shell">
+        <div>
+          <p class="eyebrow">Knowledge check</p>
+          <h2 id="quizTitle">Can you spot the safer hack?</h2>
+          <p class="section-desc">A quick quiz to reinforce the safety-first approach.</p>
+        </div>
+        <div class="quiz-card">
+          <div class="quiz-top">
+            <span id="questionCounter">Question 1/5</span>
+            <span id="scorePill">Score: 0</span>
+          </div>
+          <h3 id="quizQuestion">Loading question...</h3>
+          <div id="quizAnswers" class="answer-grid"></div>
+          <p id="quizFeedback" class="quiz-feedback"></p>
+          <button class="btn primary" id="nextQuestionBtn">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad wrap" aria-labelledby="dangerTitle">
+      <div class="danger-box">
+        <div>
+          <p class="eyebrow danger">Avoid list</p>
+          <h2 id="dangerTitle">Biohacks this site does not recommend</h2>
+        </div>
+        <ul class="danger-list">
+          <li>Megadosing supplements without bloodwork and clinician guidance.</li>
+          <li>Breath-holding underwater, extreme hyperventilation, or solo cold plunges.</li>
+          <li>Using sleep deprivation as a productivity tool.</li>
+          <li>Ignoring pain, faintness, chest symptoms, or panic during any protocol.</li>
+          <li>Replacing medical treatment with a wellness routine.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="sources" class="section-pad wrap" aria-labelledby="sourcesTitle">
+      <div class="section-head">
+        <p class="eyebrow">Reference shelf</p>
+        <h2 id="sourcesTitle">Sources used for the content</h2>
+        <p class="section-desc">The site paraphrases evidence and links out for deeper reading.</p>
+      </div>
+      <div class="sources-grid" id="sourcesGrid"></div>
+    </section>
+  </main>
+
+  <dialog id="hackDialog" class="hack-dialog" aria-labelledby="dialogTitle">
+    <button class="dialog-close" id="dialogClose" aria-label="Close dialog">×</button>
+    <div id="dialogBody"></div>
+  </dialog>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <strong>BioHack Lab</strong>
+        <p>Interactive self-improvement experiments, not medical advice.</p>
+      </div>
+      <a href="#top" class="btn subtle">Back to top</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
