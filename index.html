@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BioHack Lab — Evidence-Based Self-Improvement</title>
   <meta name="description" content="Interactive evidence-labeled biohacks and self-improvement protocols with routines, quizzes, timers, and safety notes." />
+  <meta name="theme-color" content="#07100d" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BioHack Lab — Evidence-Based Self-Improvement" />
+  <meta property="og:description" content="Evidence-labeled protocols, routine builder, focus tools, quiz, and safety notes for practical self-improvement experiments." />
+  <meta property="og:url" content="https://keshawn7b.github.io/bio-hack-lab/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="site.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -36,6 +45,11 @@
           <p class="eyebrow">Low-risk, evidence-labeled, practical</p>
           <h1>Learn the weird self-improvement methods that actually deserve a trial.</h1>
           <p class="hero-text">Explore lesser-known behavior, sleep, movement, stress, and learning protocols. Each card shows what to do, why it may work, how strong the evidence is, and when to avoid it.</p>
+          <div class="trust-row" aria-label="Site highlights">
+            <span>✓ Evidence labels</span>
+            <span>✓ Risk notes</span>
+            <span>✓ No login required</span>
+          </div>
           <div class="hero-actions">
             <a href="#hacks" class="btn primary">Explore hacks</a>
             <a href="#routine" class="btn ghost">Build a routine</a>
@@ -66,6 +80,10 @@
           </div>
           <button class="btn full" id="randomHackBtn">Give me one random hack</button>
           <p class="random-result" id="randomHackResult">Use the generator when you want one simple experiment for today.</p>
+          <div class="mini-stack" aria-label="Today stack">
+            <span class="stack-dot"></span>
+            <span>Today: light, movement, recall, shutdown</span>
+          </div>
         </aside>
       </div>
     </section>
@@ -113,10 +131,14 @@
       </div>
 
       <div class="library-layout">
-        <div class="cards-grid" id="cardsGrid" aria-live="polite"></div>
+        <div>
+          <div class="library-summary" id="librarySummary" aria-live="polite"></div>
+          <div class="cards-grid" id="cardsGrid" aria-live="polite"></div>
+        </div>
         <aside class="side-panel sticky" aria-labelledby="savedTitle">
+          <p class="eyebrow">Personal lab</p>
           <h3 id="savedTitle">Saved experiments</h3>
-          <p class="small-muted">Saved items stay in this browser.</p>
+          <p class="small-muted">Saved items stay in this browser. Build a small stack, then test it for a week.</p>
           <ul id="savedList" class="saved-list"></ul>
           <button class="btn subtle full" id="clearSavedBtn">Clear saved</button>
         </aside>
@@ -158,7 +180,10 @@
           </label>
           <button class="btn primary full" type="submit">Generate routine</button>
         </form>
-        <div class="routine-output" id="routineOutput" aria-live="polite"></div>
+        <div>
+          <div class="routine-output" id="routineOutput" aria-live="polite"></div>
+          <button class="btn subtle full copy-routine" id="copyRoutineBtn" type="button">Copy routine summary</button>
+        </div>
       </div>
     </section>
 
@@ -199,6 +224,21 @@
           <button class="btn primary full" id="scheduleBtn">Create schedule</button>
           <ol class="schedule-list" id="scheduleList"></ol>
         </article>
+      </div>
+    </section>
+
+    <section class="section-pad wrap" aria-labelledby="dashboardTitle">
+      <div class="dashboard-card">
+        <div>
+          <p class="eyebrow">Progress dashboard</p>
+          <h2 id="dashboardTitle">Run it like an experiment</h2>
+          <p class="section-desc">Pick one protocol, log how it felt, and look for a repeatable signal instead of chasing novelty.</p>
+        </div>
+        <div class="dashboard-metrics" aria-label="Experiment metrics">
+          <div><strong id="dashSaved">0</strong><span>saved</span></div>
+          <div><strong id="dashMinutes">12</strong><span>minutes planned</span></div>
+          <div><strong id="dashScore">0/5</strong><span>quiz score</span></div>
+        </div>
       </div>
     </section>
 
@@ -257,7 +297,7 @@
     <div class="wrap footer-grid">
       <div>
         <strong>BioHack Lab</strong>
-        <p>Interactive self-improvement experiments, not medical advice.</p>
+        <p>Interactive self-improvement experiments, not medical advice. Built as a fast, static GitHub Pages app.</p>
       </div>
       <a href="#top" class="btn subtle">Back to top</a>
     </div>

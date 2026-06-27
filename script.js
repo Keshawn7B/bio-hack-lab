@@ -311,6 +311,7 @@ function init() {
   generateRoutine();
   renderQuiz();
   updateSavedStat();
+  updateDashboard();
 }
 
 function bindEvents() {
@@ -333,6 +334,7 @@ function bindEvents() {
 
   $("#minutesInput").addEventListener("input", e => {
     $("#minutesValue").textContent = e.target.value;
+    updateDashboard();
   });
   $("#routineForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -344,6 +346,9 @@ function bindEvents() {
   $("#planBtn").addEventListener("click", makePlan);
   $("#scheduleBtn").addEventListener("click", makeSchedule);
   $("#nextQuestionBtn").addEventListener("click", nextQuestion);
+  $("#copyRoutineBtn").addEventListener("click", copyRoutine);
+  window.addEventListener("scroll", highlightActiveNav, { passive: true });
+  highlightActiveNav();
   $("#dialogClose").addEventListener("click", () => $("#hackDialog").close());
   $("#hackDialog").addEventListener("click", e => {
     const dialog = $("#hackDialog");
@@ -373,6 +378,7 @@ function renderCards() {
     return categoryMatch && (!query || text.includes(query));
   });
   const grid = $("#cardsGrid");
+  $("#librarySummary").textContent = `${filtered.length} protocol${filtered.length === 1 ? "" : "s"} shown · ${activeCategory} filter`;
   if (!filtered.length) {
     grid.innerHTML = `<div class="hack-card"><h3>No matches</h3><p>Try a broader search term or choose All.</p></div>`;
     return;
@@ -392,6 +398,10 @@ function renderCards() {
         <div class="card-meta" style="margin:18px 0 0">
           <span class="risk ${riskClass}">Risk: ${hack.risk}</span>
           <span class="tag">${hack.minutes} min</span>
+        </div>
+        <div class="card-foot">
+          <span>Smallest useful dose</span>
+          <span class="dose-bar" aria-hidden="true"><span style="width:${Math.min(100, Math.max(12, hack.minutes * 8))}%"></span></span>
         </div>
         <div class="card-actions">
           <button class="btn primary" data-open="${hack.id}">Learn</button>
@@ -460,6 +470,15 @@ function renderSaved() {
 
 function updateSavedStat() {
   $("#statSaved").textContent = saved.length;
+  const dashSaved = $("#dashSaved");
+  if (dashSaved) dashSaved.textContent = saved.length;
+}
+
+function updateDashboard() {
+  const dashMinutes = $("#dashMinutes");
+  const dashScore = $("#dashScore");
+  if (dashMinutes) dashMinutes.textContent = $("#minutesInput").value;
+  if (dashScore) dashScore.textContent = `${score}/${quizzes.length}`;
 }
 
 function renderSources() {
@@ -498,6 +517,7 @@ function generateRoutine() {
   }
   if (remaining > 0 && routine.length) routine[routine.length - 1].time += remaining;
 
+  updateDashboard();
   $("#routineOutput").innerHTML = `
     <h3>${labelGoal(goal)} routine — ${minutes} minutes</h3>
     <p>Intensity: ${intensity}. Keep the routine easy enough to repeat tomorrow.</p>
@@ -601,6 +621,7 @@ function renderQuiz() {
   quizFinished = false;
   $("#questionCounter").textContent = `Question ${currentQuestion + 1}/${quizzes.length}`;
   $("#scorePill").textContent = `Score: ${score}`;
+  updateDashboard();
   $("#quizQuestion").textContent = quiz.q;
   $("#quizFeedback").textContent = "";
   $("#nextQuestionBtn").textContent = currentQuestion === quizzes.length - 1 ? "Finish" : "Next";
@@ -619,6 +640,7 @@ function answerQuestion(index) {
   });
   if (index === quiz.correct) score += 1;
   $("#scorePill").textContent = `Score: ${score}`;
+  updateDashboard();
   $("#quizFeedback").textContent = quiz.why;
 }
 
@@ -643,6 +665,31 @@ function nextQuestion() {
   }
   currentQuestion += 1;
   renderQuiz();
+}
+
+
+function copyRoutine() {
+  const steps = Array.from(document.querySelectorAll(".routine-step")).map(step => step.innerText.replace(/\s+/g, " ").trim());
+  const text = ["BioHack Lab routine", ...steps].join("\n- ");
+  navigator.clipboard?.writeText(text).then(() => {
+    $("#copyRoutineBtn").textContent = "Copied routine ✓";
+    setTimeout(() => $("#copyRoutineBtn").textContent = "Copy routine summary", 1800);
+  }).catch(() => {
+    $("#copyRoutineBtn").textContent = "Copy unavailable";
+    setTimeout(() => $("#copyRoutineBtn").textContent = "Copy routine summary", 1800);
+  });
+}
+
+function highlightActiveNav() {
+  const sections = ["hacks", "routine", "trainer", "quiz", "sources"];
+  const current = sections.findLast(id => {
+    const el = document.getElementById(id);
+    return el && el.getBoundingClientRect().top <= 120;
+  });
+  $$(".nav-links a").forEach(link => {
+    const href = link.getAttribute("href")?.replace("#", "");
+    link.classList.toggle("active", Boolean(current && href === current));
+  });
 }
 
 function escapeHtml(str) {
